@@ -12,7 +12,7 @@ license = "MIT"
 authors = [{ name = "Parv Bajaj" }]
 keywords = ["detection-engineering", "sigma", "ai-security", "llm-security", "mcp", "blue-team", "threat-detection", "mitre-atlas", "owasp-llm-top-10"]
 classifiers = ["Programming Language :: Python :: 3", "Topic :: Security"]
-dependencies = ["PyYAML>=6"]
+dependencies = ["PyYAML>=6.0.4"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6"]
