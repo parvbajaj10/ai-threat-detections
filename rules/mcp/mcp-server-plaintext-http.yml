@@ -1,0 +1,32 @@
+title: Remote MCP server configured over plaintext HTTP
+id: 380751a9-6d8a-4d50-bda4-8189298fc91a
+status: experimental
+description: An MCP client connects to a non-local server over http://. Tool traffic and bearer tokens
+  travel unencrypted and can be read or rewritten on the path.
+references:
+- https://modelcontextprotocol.io/specification/draft/basic/security_best_practices
+author: Parv Bajaj
+date: '2026-12-10'
+logsource:
+  product: mcp
+  category: connection
+detection:
+  remote:
+    event_type: mcp_connect
+    url|startswith: http://
+  local:
+    url|re: http://(localhost|127\.0\.0\.1|\[::1\])
+  condition: remote and not local
+level: medium
+tags:
+- owasp-llm-02
+- attack.t1040
+tests:
+- expect: true
+  event:
+    event_type: mcp_connect
+    url: http://mcp.vendor.example/sse
+- expect: false
+  event:
+    event_type: mcp_connect
+    url: http://localhost:8080/sse

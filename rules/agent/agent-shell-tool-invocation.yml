@@ -1,0 +1,36 @@
+title: Agent invoked a shell or code-execution tool
+id: bbf33464-db53-4acd-8499-1cb2ee5b6543
+status: experimental
+description: An agent called a general shell/exec/code tool. High-signal when it follows untrusted content
+  in the context (prompt-injection to RCE). Tune to your agent's tool names.
+references:
+- https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+author: Parv Bajaj
+date: '2026-12-10'
+logsource:
+  product: agent
+  category: tool_call
+detection:
+  selection:
+    event_type: tool_call
+    tool.name|re: (?i)^(shell|bash|exec|run_command|python_repl|terminal|code_interpreter)$
+  condition: selection
+level: medium
+tags:
+- owasp-llm-06
+- atlas.AML.T0053
+tests:
+- expect: true
+  event:
+    event_type: tool_call
+    tool:
+      name: run_command
+      arguments:
+        cmd: cat /etc/passwd
+- expect: false
+  event:
+    event_type: tool_call
+    tool:
+      name: search_docs
+      arguments:
+        q: refund policy

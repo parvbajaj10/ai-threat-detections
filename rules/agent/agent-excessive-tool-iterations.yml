@@ -1,0 +1,32 @@
+title: Agent loop exceeded a safe iteration budget
+id: 12b30cd0-4643-41f6-944d-c7613f6c93f4
+status: experimental
+description: An agent run made an unusually high number of tool calls in one session, a sign of a loop,
+  a denial-of-wallet attack, or an injection driving repeated actions.
+references:
+- https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/
+author: Parv Bajaj
+date: '2026-12-10'
+logsource:
+  product: agent
+  category: session
+detection:
+  selection:
+    event_type: session_end
+    tool_calls|gt: 40
+  condition: selection
+level: low
+tags:
+- owasp-llm-10
+- atlas.AML.T0048.000
+tests:
+- expect: true
+  event:
+    event_type: session_end
+    session_id: s1
+    tool_calls: 83
+- expect: false
+  event:
+    event_type: session_end
+    session_id: s2
+    tool_calls: 6

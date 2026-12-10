@@ -1,0 +1,36 @@
+title: Unsafe model deserialization call logged
+id: 6a6347d4-f187-42d7-a0cc-a8e1962d44e8
+status: experimental
+description: A model artifact was loaded through a pickle-backed path (torch.load without weights_only,
+  pickle.load, joblib.load, numpy allow_pickle), which executes code from the file.
+references:
+- https://genai.owasp.org/llmrisk/llm032025-supply-chain/
+- https://atlas.mitre.org/techniques/AML.T0011.000
+author: Parv Bajaj
+date: '2026-12-10'
+logsource:
+  product: ml_platform
+  category: model_load
+detection:
+  call:
+    event_type: model_load
+    loader|re: (?i)(torch\.load|pickle\.load|joblib\.load|numpy\.load)
+  safe:
+    weights_only: true
+  condition: call and not safe
+level: medium
+tags:
+- owasp-llm-03
+- atlas.AML.T0011.000
+tests:
+- expect: true
+  event:
+    event_type: model_load
+    loader: torch.load
+    path: downloaded/model.pt
+- expect: false
+  event:
+    event_type: model_load
+    loader: torch.load
+    path: model.pt
+    weights_only: true

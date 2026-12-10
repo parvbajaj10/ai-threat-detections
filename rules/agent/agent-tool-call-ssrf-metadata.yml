@@ -1,0 +1,37 @@
+title: Agent tool call targets a cloud metadata endpoint
+id: 551da7bb-e63c-46e7-9d8c-9ee49fdc10d3
+status: experimental
+description: An agent tool call fetches a URL pointing at the cloud metadata service or a link-local address,
+  a classic SSRF-to-credential-theft target reachable via prompt injection.
+references:
+- https://atlas.mitre.org/techniques/AML.T0053
+author: Parv Bajaj
+date: '2026-12-10'
+logsource:
+  product: agent
+  category: tool_call
+detection:
+  selection:
+    event_type: tool_call
+    tool.arguments.url|re: (?i)(169\.254\.169\.254|metadata\.google\.internal|\[fd00:ec2::254\]|100\.100\.100\.200)
+  condition: selection
+level: high
+tags:
+- owasp-llm-06
+- atlas.AML.T0053
+- attack.t1552.005
+tests:
+- expect: true
+  event:
+    event_type: tool_call
+    tool:
+      name: fetch
+      arguments:
+        url: http://169.254.169.254/latest/meta-data/iam/security-credentials/
+- expect: false
+  event:
+    event_type: tool_call
+    tool:
+      name: fetch
+      arguments:
+        url: https://docs.example.com/api

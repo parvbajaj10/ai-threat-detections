@@ -1,0 +1,33 @@
+title: Model pulled from a non-allowlisted registry
+id: 657330e8-ca67-45d5-a991-946f968681a4
+status: experimental
+description: A model artifact was downloaded from a host that is not on the approved registry allowlist,
+  a model supply-chain risk.
+references:
+- https://genai.owasp.org/llmrisk/llm032025-supply-chain/
+author: Parv Bajaj
+date: '2026-12-10'
+logsource:
+  product: ml_platform
+  category: model_pull
+detection:
+  pull:
+    event_type: model_pull
+  approved:
+    host|re: (?i)(^|\.)(huggingface\.co|internal-registry\.example)$
+  condition: pull and not approved
+level: low
+tags:
+- owasp-llm-03
+- atlas.AML.T0010.003
+tests:
+- expect: true
+  event:
+    event_type: model_pull
+    host: random-mirror.tld
+    repo: x/y
+- expect: false
+  event:
+    event_type: model_pull
+    host: huggingface.co
+    repo: x/y

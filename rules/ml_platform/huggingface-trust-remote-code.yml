@@ -1,0 +1,32 @@
+title: Model loaded with trust_remote_code enabled
+id: a4e9484f-9a10-46e9-8d45-57794f3ff9a3
+status: experimental
+description: A model was loaded with trust_remote_code=True, which downloads and runs Python from the
+  model repository, giving the repo owner code execution.
+references:
+- https://atlas.mitre.org/techniques/AML.T0010.001
+author: Parv Bajaj
+date: '2026-12-10'
+logsource:
+  product: ml_platform
+  category: model_load
+detection:
+  selection:
+    event_type: model_load
+    trust_remote_code: true
+  condition: selection
+level: high
+tags:
+- owasp-llm-03
+- atlas.AML.T0010.001
+tests:
+- expect: true
+  event:
+    event_type: model_load
+    repo: someorg/custom
+    trust_remote_code: true
+- expect: false
+  event:
+    event_type: model_load
+    repo: meta-llama/Llama-3.1-8B
+    trust_remote_code: false

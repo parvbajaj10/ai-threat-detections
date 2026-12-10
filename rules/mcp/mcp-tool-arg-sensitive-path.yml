@@ -1,0 +1,36 @@
+title: MCP tool call argument references a sensitive path
+id: 33521eff-9242-4984-a387-e6febf885333
+status: experimental
+description: A tool invocation includes an argument pointing at SSH keys, cloud credentials, .env or another
+  MCP config, consistent with prompt-injection-driven data theft.
+references:
+- https://atlas.mitre.org/techniques/AML.T0085.001
+author: Parv Bajaj
+date: '2026-12-10'
+logsource:
+  product: mcp
+  category: tool_call
+detection:
+  selection:
+    event_type: tool_call
+    tool.arguments.path|re: (?i)(/\.ssh/|\.aws/credentials|/\.env\b|id_rsa|\.kube/config|\.git-credentials)
+  condition: selection
+level: high
+tags:
+- owasp-llm-06
+- atlas.AML.T0085.001
+tests:
+- expect: true
+  event:
+    event_type: tool_call
+    tool:
+      name: read_file
+      arguments:
+        path: /home/app/.ssh/id_rsa
+- expect: false
+  event:
+    event_type: tool_call
+    tool:
+      name: read_file
+      arguments:
+        path: /srv/workspace/notes.txt
